@@ -1,0 +1,206 @@
+(function() {
+    const appId = "cerulean-refined-overlay";
+    const blockerId = "cerulean-portrait-blocker";
+    const accentBlue = "#1eacd4"; 
+    const projectLogoUrl = "https://github.com/jiaseeds/cerulean-century/blob/main/Logo-Horizontal-White.png?raw=true"; 
+    
+    const images = [
+        'https://images.pexels.com/photos/994605/pexels-photo-994605.jpeg?auto=compress&cs=tinysrgb&w=2000',
+        'https://images.pexels.com/photos/751266/pexels-photo-751266.jpeg?auto=compress&cs=tinysrgb&w=2000',
+        'https://images.pexels.com/photos/2736379/pexels-photo-2736379.jpeg?auto=compress&cs=tinysrgb&w=2000',
+        'https://images.pexels.com/photos/457882/pexels-photo-457882.jpeg?auto=compress&cs=tinysrgb&w=2000'
+    ];
+
+    const injectStyles = () => {
+        const styleId = appId + "-style";
+        if (document.getElementById(styleId)) return;
+        
+        const style = document.createElement('style');
+        style.id = styleId;
+        style.innerHTML = `
+            #${appId} {
+                font-family: 'Montserrat', sans-serif !important;
+                z-index: 2147483646 !important;
+                position: fixed !important;
+                inset: 0 !important;
+                color: #FFFFFF !important;
+                display: flex !important;
+                flex-direction: column !important;
+                height: 100dvh !important;
+                pointer-events: auto;
+            }
+
+            /* --- LANDING PAGE --- */
+            #${appId} .bg-container { position: absolute; inset: 0; z-index: 0; background: #000; transition: opacity 1.5s ease; }
+            #${appId} .bg-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.48); z-index: 10; }
+            #${appId} .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; animation: cinematicFade 32s infinite ease-in-out; }
+            #${appId} .slide:nth-child(1) { background-image: url('${images[0]}'); }
+            #${appId} .slide:nth-child(2) { background-image: url('${images[1]}'); animation-delay: 8s; }
+            #${appId} .slide:nth-child(3) { background-image: url('${images[2]}'); animation-delay: 16s; }
+            #${appId} .slide:nth-child(4) { background-image: url('${images[3]}'); animation-delay: 24s; }
+            @keyframes cinematicFade { 0%, 100% { opacity: 0; transform: scale(1.05); } 10%, 25% { opacity: 1; transform: scale(1); } 35%, 90% { opacity: 0; } }
+
+            #${appId} .logo-top { 
+                position: absolute; top: clamp(30px, 6dvh, 80px); left: clamp(30px, 8vw, 120px); 
+                z-index: 60; height: clamp(50px, 10dvh, 125px); width: auto; filter: drop-shadow(0 4px 30px rgba(0,0,0,0.5)); transition: opacity 1.2s ease;
+            }
+
+            #${appId} .editorial-frame {
+                position: relative; z-index: 30; height: 100%; width: 100%;
+                display: flex; flex-direction: column; justify-content: center;
+                padding: 0 clamp(30px, 8vw, 120px); transition: opacity 1.2s ease, transform 1.2s ease;
+            }
+            #${appId} .editorial-frame::before {
+                content: ''; position: absolute; inset: 0;
+                -webkit-mask-image: linear-gradient(to right, black 15%, transparent 85%);
+                backdrop-filter: blur(45px); -webkit-backdrop-filter: blur(45px); z-index: -2;
+            }
+            #${appId} .editorial-content {
+                max-width: clamp(300px, 60vw, 950px); border-left: 2px solid rgba(255,255,255,0.3); 
+                padding-left: clamp(20px, 3vw, 50px); opacity: 0; transform: translateX(-20px);
+                animation: luxuryReveal 2s forwards 0.8s;
+            }
+            @keyframes luxuryReveal { to { opacity: 1; transform: translateX(0); } }
+
+            #${appId} .subtitle { font-weight: 400; font-size: clamp(0.65rem, 0.9vw, 1.2rem); letter-spacing: 0.5em; text-transform: uppercase; margin-bottom: 2dvh; display: block; }
+            #${appId} .main-title { font-weight: 800; font-size: clamp(2rem, 6.5vw, 10.5rem); line-height: 0.9; margin: 0 0 3dvh 0; text-transform: uppercase; color: ${accentBlue}; }
+            #${appId} .hero-desc { font-size: clamp(14px, 1vw, 21px); color: rgba(255,255,255,0.9); max-width: 600px; line-height: 1.7; font-weight: 300; margin-bottom: 5dvh; }
+
+            /* --- HELP OVERLAY --- */
+            #${appId} .help-overlay {
+                position: absolute; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+                opacity: 0; visibility: hidden; background: rgba(0, 0, 0, 0.65); 
+                backdrop-filter: blur(35px); -webkit-backdrop-filter: blur(35px); transition: opacity 1.5s ease-in-out;
+            }
+            #${appId} .help-overlay.active { opacity: 1; visibility: visible; }
+            #${appId} .help-container {
+                max-width: 1100px; width: 90%; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 40px;
+                padding: clamp(30px, 6dvh, 80px) 40px; display: flex; flex-direction: column; align-items: center;
+            }
+            #${appId} .instruction-row { display: flex; width: 100%; gap: 40px; margin-bottom: 60px; }
+            #${appId} .instruction-item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+            #${appId} .icon-frame { width: 80px; height: 80px; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+            #${appId} .icon-frame svg { width: 30px; color: ${accentBlue}; }
+            #${appId} .icon-frame::after { content: ''; position: absolute; inset: -8px; border: 2px solid ${accentBlue}; border-radius: 50%; opacity: 0.4; animation: pulseRing 3s infinite; }
+            @keyframes pulseRing { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.3); opacity: 0; } }
+
+            /* --- INDEPENDENT BLOCKER --- */
+            #${blockerId} {
+                font-family: 'Montserrat', sans-serif !important;
+                position: fixed; inset: 0; z-index: 2147483647 !important;
+                background: rgba(0, 0, 0, 0.98); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+                display: none; flex-direction: column; align-items: center; justify-content: center;
+                text-align: center; color: white; padding: 30px;
+            }
+            #${blockerId}.active { display: flex !important; }
+            #${blockerId} svg { width: 80px; height: 80px; margin-bottom: 25px; color: ${accentBlue}; animation: rotateDevice 2s infinite; }
+            @keyframes rotateDevice { 0% { transform: rotate(0deg); } 20%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(-90deg); } }
+
+            .btn-cerulean-editorial {
+                cursor: pointer; background: transparent; color: #fff; border: 1.5px solid ${accentBlue};
+                padding: 15px 50px; font-weight: 700; font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; transition: 0.5s;
+            }
+            .btn-cerulean-editorial:hover { background: ${accentBlue}; color: #000; }
+
+            @media (max-width: 950px) {
+                #${appId} .logo-top { left: 50%; transform: translateX(-50%); height: 55px; }
+                #${appId} .editorial-content { border-left: none; border-top: 2px solid ${accentBlue}; padding: 30px 0 0 0; text-align: center; }
+                #${appId} .instruction-row { flex-direction: column; gap: 30px; }
+            }
+        `;
+        document.head.appendChild(style);
+    };
+
+    const createBlocker = () => {
+        if (document.getElementById(blockerId)) return;
+        const blocker = document.createElement('div');
+        blocker.id = blockerId;
+        blocker.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <h2 style="font-weight:800; color:${accentBlue}; text-transform:uppercase;">Landscape Only</h2>
+            <p style="font-weight:300; opacity:0.8;">Please rotate your device for the full experience</p>
+        `;
+        const target = document.fullscreenElement || document.body;
+        target.appendChild(blocker);
+
+        const check = () => {
+            if (window.innerHeight > window.innerWidth) blocker.classList.add('active');
+            else blocker.classList.remove('active');
+        };
+        window.addEventListener('resize', check);
+        check();
+    };
+
+    const createUI = () => {
+        if (document.getElementById(appId)) return;
+        const overlay = document.createElement('div');
+        overlay.id = appId;
+        let slideHtml = '';
+        images.forEach(() => { slideHtml += `<div class="slide"></div>`; });
+
+        overlay.innerHTML = `
+            <div class="bg-container" id="${appId}-bg">
+                ${slideHtml}
+                <div class="bg-overlay"></div>
+            </div>
+            <div class="logo-top" id="${appId}-logo-top">
+                <img src="${projectLogoUrl}" alt="Logo" style="height:100%;">
+            </div>
+            <div id="${appId}-hero" class="editorial-frame">
+                <div class="editorial-content">
+                    <span class="subtitle">Elevated Living</span>
+                    <h1 class="main-title">CERULEAN<br><span style="font-weight:200; color:#fff;">RESIDENCES</span></h1>
+                    <p class="hero-desc">A 25-hectare master-planned estate in General Trias, Cavite, where coastal-inspired design meets purposeful living.</p>
+                    <button id="close-hero-btn" class="btn-cerulean-editorial">Enter Sanctuary</button>
+                </div>
+            </div>
+            <div id="${appId}-help" class="help-overlay">
+                <div class="help-container">
+                    <h2 style="font-weight:300; letter-spacing:0.5em; text-transform:uppercase; margin-bottom:60px;">Navigation Guide</h2>
+                    <div class="instruction-row">
+                        <div class="instruction-item">
+                            <div class="icon-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            <h3>EXPLORE</h3><p>Click and drag to sweep across the horizon.</p>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="icon-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></div>
+                            <h3>NAVIGATE</h3><p>Engage with pulsating hotspots to travel viewpoints.</p>
+                        </div>
+                    </div>
+                    <button id="understand-btn" class="btn-cerulean-editorial" style="background:${accentBlue}; color:#000; border:none;">Start Tour</button>
+                </div>
+            </div>
+        `;
+
+        const target = document.fullscreenElement || document.body;
+        target.appendChild(overlay);
+
+        document.getElementById('close-hero-btn').onclick = () => {
+            document.getElementById(`${appId}-hero`).style.opacity = '0';
+            document.getElementById(`${appId}-bg`).style.opacity = '0';
+            document.getElementById(`${appId}-logo-top`).style.opacity = '0';
+            setTimeout(() => { document.getElementById(`${appId}-help`).classList.add('active'); }, 600);
+        };
+
+        document.getElementById('understand-btn').onclick = () => {
+            overlay.style.opacity = '0';
+            setTimeout(() => { overlay.remove(); }, 1500);
+        };
+    };
+
+    document.addEventListener('fullscreenchange', () => {
+        const fs = document.fullscreenElement;
+        const b = document.getElementById(blockerId);
+        if (fs && b) fs.appendChild(b);
+    });
+
+    const fonts = document.createElement('link');
+    fonts.rel = 'stylesheet';
+    fonts.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;700;800&display=swap';
+    document.head.appendChild(fonts);
+
+    injectStyles();
+    createBlocker();
+    if (document.readyState === 'complete') createUI();
+    else window.addEventListener('load', createUI);
+})();
